@@ -49,7 +49,7 @@ Full request/response shapes: [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Erro
 | Area | Endpoints |
 |---|---|
 | Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
-| Projects | `GET/POST /api/projects`, `GET/PATCH/DELETE /api/projects/:id`, `POST /api/projects/:id/members` |
+| Projects | `GET/POST /api/projects`, `GET/PATCH/DELETE /api/projects/:id`, `POST /api/projects/:id/members`, `DELETE /api/projects/:id/members/:userId` |
 | Issues | `GET/POST /api/projects/:id/issues`, `GET/PATCH/DELETE /api/issues/:id`, `PATCH /api/issues/:id/status` |
 | Comments | `GET/POST /api/issues/:id/comments` |
 

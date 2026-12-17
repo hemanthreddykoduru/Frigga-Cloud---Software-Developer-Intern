@@ -99,6 +99,16 @@ export default function ProjectBoard() {
     }
   };
 
+  const removeMember = async (userId) => {
+    setError(null);
+    try {
+      const res = await client.delete(`/projects/${projectId}/members/${userId}`);
+      setProject(res.data.project);
+    } catch (err) {
+      setError(err);
+    }
+  };
+
   return (
     <section>
       <p><Link to="/projects">← Projects</Link></p>
@@ -130,7 +140,7 @@ export default function ProjectBoard() {
       )}
 
       {isOwner && (
-        <form className="row" onSubmit={addMember} style={{ gap: '0.5rem', marginBottom: '1rem', alignItems: 'center' }}>
+        <form className="row" onSubmit={addMember} style={{ gap: '0.5rem', marginBottom: '0.75rem', alignItems: 'center' }}>
           <input
             type="email"
             placeholder="Add member by email…"
@@ -140,8 +150,31 @@ export default function ProjectBoard() {
             style={{ maxWidth: '260px' }}
           />
           <button type="submit" className="btn-quiet">Add member</button>
-          <span className="muted">{members.length} member{members.length === 1 ? '' : 's'}</span>
         </form>
+      )}
+
+      {members.length > 0 && (
+        <div className="row" style={{ gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem', alignItems: 'center' }}>
+          <span className="muted" style={{ fontSize: '0.85rem' }}>Members:</span>
+          {members.map((m) => {
+            const isMemberOwner = (project?.owner?._id || project?.owner) === m._id;
+            return (
+              <span key={m._id} className="badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                {m.name}
+                {isOwner && !isMemberOwner && (
+                  <button
+                    type="button"
+                    onClick={() => removeMember(m._id)}
+                    aria-label={`Remove ${m.name}`}
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', fontWeight: 700 }}
+                  >
+                    ×
+                  </button>
+                )}
+              </span>
+            );
+          })}
+        </div>
       )}
 
       <ErrorBanner error={error} />

@@ -56,3 +56,14 @@ exports.addMember = asyncHandler(async (req, res) => {
   await project.save();
   res.json({ project: await populate(Project.findById(project._id)) });
 });
+
+exports.removeMember = asyncHandler(async (req, res) => {
+  const project = await getProjectForMember(req.params.projectId, req.user);
+  assertOwner(project, req.user);
+  if (String(project.owner?._id || project.owner) === String(req.params.userId)) {
+    throw new AppError(400, 'Cannot remove the project owner');
+  }
+  project.members = project.members.filter((m) => String(m?._id || m) !== String(req.params.userId));
+  await project.save();
+  res.json({ project: await populate(Project.findById(project._id)) });
+});
