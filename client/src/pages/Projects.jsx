@@ -36,7 +36,12 @@ export default function Projects() {
       <ErrorBanner error={error} />
       <div className="split">
         <div>
-          {projects === null && <p className="muted">Loading…</p>}
+          {projects === null && (
+            <>
+              <div className="skeleton skeleton-card" />
+              <div className="skeleton skeleton-card" />
+            </>
+          )}
           {projects?.length === 0 && <p className="muted">No projects yet. Create your first one to start logging issues.</p>}
           <ul className="project-list">
             {projects?.map((p) => (

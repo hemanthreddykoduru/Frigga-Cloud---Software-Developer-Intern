@@ -52,7 +52,18 @@ export default function IssueDetail() {
     }
   };
 
-  if (!issue) return <><ErrorBanner error={error} />{!error && <p className="muted">Loading…</p>}</>;
+  if (!issue) return (
+    <>
+      <ErrorBanner error={error} />
+      {!error && (
+        <div className="card">
+          <div className="skeleton skeleton-line" style={{ width: '50%', height: '1.5rem' }} />
+          <div className="skeleton skeleton-line" style={{ width: '85%' }} />
+          <div className="skeleton skeleton-line" style={{ width: '65%' }} />
+        </div>
+      )}
+    </>
+  );
 
   return (
     <section>

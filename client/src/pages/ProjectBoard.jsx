@@ -124,7 +124,14 @@ export default function ProjectBoard() {
       <Filters filters={filters} setFilters={setFilters} members={members} />
 
       {issues === null ? (
-        <p className="muted">Loading…</p>
+        <div className="board">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="col">
+              <div className="skeleton skeleton-line" style={{ width: '55%' }} />
+              <div className="skeleton skeleton-card" />
+            </div>
+          ))}
+        </div>
       ) : (
         <div className="board">
           {STATUSES.map((col) => {
