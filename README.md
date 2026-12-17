@@ -55,6 +55,10 @@ Full request/response shapes: [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Erro
 
 Rules: only project members can touch a project's data (403 otherwise); only the owner can edit/delete the project or add members; only the reporter or owner can delete an issue; assignees must be members; status moves follow `open → in_progress → in_review → done` (one step back allowed, `done → open` to reopen), anything else is a 409.
 
+## Live Demo
+- **URL:** https://www.hemanthk.cv/login
+- **Demo Account:** `hemanth@bugtrail.dev` / `BugTrail123!`
+
 ## Screenshots
 
 ### Projects Dashboard
