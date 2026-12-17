@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import client from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import Filters from '../components/Filters.jsx';
 import IssueCard from '../components/IssueCard.jsx';
@@ -9,10 +10,15 @@ import { STATUSES } from '../constants.js';
 
 export default function ProjectBoard() {
   const { projectId } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [project, setProject] = useState(null);
   const [issues, setIssues] = useState(null);
   const [filters, setFilters] = useState({ q: '', severity: '', assignee: '' });
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editDesc, setEditDesc] = useState('');
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -49,6 +55,36 @@ export default function ProjectBoard() {
   };
 
   const members = project?.members ?? [];
+  const isOwner = user && project && (project.owner?._id === user._id || project.owner === user._id);
+
+  const startEdit = () => {
+    setEditName(project.name);
+    setEditDesc(project.description || '');
+    setEditing(true);
+  };
+
+  const saveEdit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      const res = await client.patch(`/projects/${projectId}`, { name: editName, description: editDesc });
+      setProject(res.data.project);
+      setEditing(false);
+    } catch (err) {
+      setError(err);
+    }
+  };
+
+  const deleteProject = async () => {
+    if (!window.confirm(`Delete "${project?.name}" and all its issues?`)) return;
+    setError(null);
+    try {
+      await client.delete(`/projects/${projectId}`);
+      navigate('/projects');
+    } catch (err) {
+      setError(err);
+    }
+  };
 
   return (
     <section>
@@ -58,8 +94,27 @@ export default function ProjectBoard() {
           <h1>{project?.name ?? 'Board'}</h1>
           {project?.description && <p className="muted">{project.description}</p>}
         </div>
-        <button onClick={() => setShowForm((s) => !s)}>{showForm ? 'Close' : 'New issue'}</button>
+        <div className="row" style={{ gap: '0.5rem' }}>
+          {isOwner && (
+            <>
+              <button className="btn-quiet" onClick={startEdit}>Edit</button>
+              <button className="btn-quiet" onClick={deleteProject}>Delete</button>
+            </>
+          )}
+          <button onClick={() => setShowForm((s) => !s)}>{showForm ? 'Close' : 'New issue'}</button>
+        </div>
       </div>
+
+      {editing && (
+        <form className="card" onSubmit={saveEdit} style={{ marginBottom: '1rem' }}>
+          <label>Name <input value={editName} onChange={(e) => setEditName(e.target.value)} required /></label>
+          <label>Description <textarea rows={2} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} /></label>
+          <div className="row" style={{ gap: '0.5rem' }}>
+            <button type="submit">Save</button>
+            <button type="button" className="btn-quiet" onClick={() => setEditing(false)}>Cancel</button>
+          </div>
+        </form>
+      )}
 
       <ErrorBanner error={error} />
       {showForm && (
