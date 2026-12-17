@@ -99,10 +99,11 @@ export default function ProjectBoard() {
     }
   };
 
-  const removeMember = async (userId) => {
+  const removeMember = async (member) => {
+    if (!window.confirm(`Remove ${member.name} from this project?`)) return;
     setError(null);
     try {
-      const res = await client.delete(`/projects/${projectId}/members/${userId}`);
+      const res = await client.delete(`/projects/${projectId}/members/${member._id}`);
       setProject(res.data.project);
     } catch (err) {
       setError(err);
@@ -164,7 +165,7 @@ export default function ProjectBoard() {
                 {isOwner && !isMemberOwner && (
                   <button
                     type="button"
-                    onClick={() => removeMember(m._id)}
+                    onClick={() => removeMember(m)}
                     aria-label={`Remove ${m.name}`}
                     style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', fontWeight: 700 }}
                   >
