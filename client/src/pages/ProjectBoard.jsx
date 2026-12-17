@@ -19,6 +19,7 @@ export default function ProjectBoard() {
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
+  const [memberEmail, setMemberEmail] = useState('');
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -86,6 +87,18 @@ export default function ProjectBoard() {
     }
   };
 
+  const addMember = async (e) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      const res = await client.post(`/projects/${projectId}/members`, { email: memberEmail.trim() });
+      setProject(res.data.project);
+      setMemberEmail('');
+    } catch (err) {
+      setError(err);
+    }
+  };
+
   return (
     <section>
       <p><Link to="/projects">← Projects</Link></p>
@@ -113,6 +126,21 @@ export default function ProjectBoard() {
             <button type="submit">Save</button>
             <button type="button" className="btn-quiet" onClick={() => setEditing(false)}>Cancel</button>
           </div>
+        </form>
+      )}
+
+      {isOwner && (
+        <form className="row" onSubmit={addMember} style={{ gap: '0.5rem', marginBottom: '1rem', alignItems: 'center' }}>
+          <input
+            type="email"
+            placeholder="Add member by email…"
+            value={memberEmail}
+            onChange={(e) => setMemberEmail(e.target.value)}
+            required
+            style={{ maxWidth: '260px' }}
+          />
+          <button type="submit" className="btn-quiet">Add member</button>
+          <span className="muted">{members.length} member{members.length === 1 ? '' : 's'}</span>
         </form>
       )}
 
