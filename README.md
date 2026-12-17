@@ -56,10 +56,24 @@ Full request/response shapes: [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Erro
 Rules: only project members can touch a project's data (403 otherwise); only the owner can edit/delete the project or add members; only the reporter or owner can delete an issue; assignees must be members; status moves follow `open → in_progress → in_review → done` (one step back allowed, `done → open` to reopen), anything else is a 409.
 
 ## Screenshots
-TODO
+
+### Projects Dashboard
+![Projects Dashboard](docs/screenshots/projects.png)
+
+### Create Issue Form
+![Create Issue Form](docs/screenshots/new-issue.png)
+
+### Project Board (Kanban Workflow)
+![Project Board](docs/screenshots/board.png)
 
 ## AI development experience (Code0)
-TODO: summary. Full entries in [docs/CODE0_LOG.md](docs/CODE0_LOG.md).
+Used the **Code0 VS Code Extension** (`frigga.code0`) across 4 core activities:
+1. **Backend API & Status Workflow Enforcement** — generated the transition map, `PATCH /api/issues/:id/status` endpoint, and Zod validation; verified `409` handling via `workflow.test.js`.
+2. **MongoDB & Mongoose Schema Design + Cascade Deletes** — scaffolded `User`, `Project`, `Issue`, and `Comment` models and cascade cleanup; verified ownership/membership guards in tests.
+3. **React Project Board & Filtering UI** — built `ProjectBoard`, `IssueCard`, `Filters`, and `IssueForm`; verified live against MongoDB Atlas.
+4. **Integration Test Suite** — generated 6 Jest + Supertest suites; ran and verified all **46/46 tests** pass.
+
+Full entries in [docs/CODE0_LOG.md](docs/CODE0_LOG.md).
 
 ## Known limitations
 No real-time updates, no attachments, no email notifications. The issue list returns at most 500 issues (no pagination yet). JWT is stored in localStorage (simple, but exposed to XSS). No rate limiting on auth routes.
