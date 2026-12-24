@@ -28,6 +28,7 @@ export default function Login() {
   return (
     <section className="narrow">
       <h1>Log in</h1>
+      <p className="muted">This project was built as part of the Technical Assessment for Frigga Cloud.</p>
       <form className="form panel" onSubmit={submit}>
         <ErrorBanner error={error} />
         <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
